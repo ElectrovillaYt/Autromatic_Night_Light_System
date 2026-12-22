@@ -1,46 +1,37 @@
 
-This directory is intended for project specific (private) libraries.
-PlatformIO will compile them to static libraries and link into the executable file.
+This directory is intended for project-specific private libraries. PlatformIO compiles libraries placed here into static libraries and links them into the firmware.
 
-The source code of each library should be placed in a separate directory
-("lib/your_library_name/[Code]").
+No private library is currently required for the automatic night-light firmware. The relay control is implemented directly in `src/main.cpp`.
 
-For example, see the structure of the following example libraries `Foo` and `Bar`:
+## Relay Polarity Configuration
 
-|--lib
-|  |
-|  |--Bar
-|  |  |--docs
-|  |  |--examples
-|  |  |--src
-|  |     |- Bar.c
-|  |     |- Bar.h
-|  |  |- library.json (optional. for custom build options, etc) https://docs.platformio.org/page/librarymanager/config.html
-|  |
-|  |--Foo
-|  |  |- Foo.c
-|  |  |- Foo.h
-|  |
-|  |- README --> THIS FILE
-|
-|- platformio.ini
-|--src
-   |- main.c
+The firmware supports both active-low and active-high relay modules using:
 
-Example contents of `src/main.c` using Foo and Bar:
-```
-#include <Foo.h>
-#include <Bar.h>
-
-int main (void)
-{
-  ...
-}
-
+```cpp
+#define isActiveLow true
 ```
 
-The PlatformIO Library Dependency Finder will find automatically dependent
-libraries by scanning project source files.
+| Relay mode | Configure in `src/main.cpp` | Dark / light ON | Bright / light OFF |
+| ---------- | --------------------------- | --------------- | ------------------ |
+| Active-low | `#define isActiveLow true` | D2 LOW | D2 HIGH |
+| Active-high | `#define isActiveLow false` | D2 HIGH | D2 LOW |
 
-More information about PlatformIO Library Dependency Finder
+- Use active-low mode for relay input pins that activate at LOW/GND.
+- Use active-high mode for relay input pins that activate at HIGH/5 V.
+- Verify the relay module's trigger polarity before connecting or powering the load.
+- Keep the 12 V supply ground connected to the Arduino Nano ground in a 12 V relay configuration.
+
+If a private library is added, place each library in a separate directory:
+
+```text
+lib/
+  your_library_name/
+    src/
+      your_library_name.cpp
+      your_library_name.h
+```
+
+PlatformIO's Library Dependency Finder automatically identifies included libraries and their dependencies.
+
+More information:
 - https://docs.platformio.org/page/librarymanager/ldf.html
